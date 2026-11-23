@@ -34,15 +34,15 @@ u_0 = air.internal_energy
 
 V = np.linspace(5e-3, 5e-5, 1000)
 
-#Härledning av arbete vid isoterm kompression:
-# W_in = -integral(p dV) från V_0 till V.
-# Med ideala gaslagen (p = m*R*T / V) och konstant T fås:
+# Derivation of work during isothermal compression:
+# W_in = -integral(p dV) from V_0 to V.
+# Using the ideal gas law (p = m*R*T / V) and constant T gives:
 # W_in = m*R*T * ln(V_0 / V) = p_0 * V_0 * ln(V_0 / V)
 
 W_ideal = p_0 * v_0 * np.log(v_0 / V)
 
-# Termodynamikens första huvudsats: delta_U = Q_in + W_in.
-# För en ideal gas vid konstant T är delta_U = 0 => Q_ut = -Q_in = W_in.
+# First law of thermodynamics: delta_U = Q_in + W_in.
+# For an ideal gas at constant T, delta_U = 0 => Q_out = -Q_in = W_in.
 Q_ideal = W_ideal
 
 
@@ -51,21 +51,24 @@ Q_ideal = W_ideal
 p_real = np.zeros_like(V)
 u_real = np.zeros_like(V)
 
+#for loop to calculate the pressure and internal energi in every point
 for i, vol in enumerate(V):
     v_spec = vol / m
     air.update(pf.Input.specific_volume(v_spec), pf.Input.temperature(temp))
     p_real[i] = air.pressure
     u_real[i] = air.internal_energy
 
-# Numerisk integration av W_in = -integral(p dV) från V_0 till V
+# Numerical integration of W_in = -integral(p dV) from V_0 to V
 W_real = -cumulative_trapezoid(p_real, V, initial=0)
 
-# Första huvudsatsen: delta_U = Q_in + W_in => Q_ut = W_in - m*(u - u_0)
+# First law of thermodynamics: delta_U = Q_in + W_in => Q_out = W_in - m*(u - u_0)
 Q_real = W_real - m * (u_real - u_0)
 
-plt.plot(V, W_ideal, color="blue")
+plt.plot(V, W_ideal, color="blue", linestyle="--", label="Ideal gas ($W_{ideal} = Q_{ideal}$)",)
 
-plt.plot(V, W_real, color="red")
+plt.plot(V, W_real, color="red", label="Arbete,  verklig gas ($W_{real}$)")
 
-plt.plot(V, Q_real)
+plt.plot(V, Q_real, color="green", label="Värme,  verklig gas ($Q_{real}$)")
+
+plt.legend()
 plt.show()
