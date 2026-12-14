@@ -1,0 +1,25 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+
+df = pd.read_csv("data/matdata.csv")
+
+# 2. Filtrera per yta och sortera efter temperatur (°C)
+silver_matt = df[df["yta"] == "matt silver"].sort_values("temperatur_c")
+svart = df[df["yta"] == "matt svart"].sort_values("temperatur_c")
+silver_blank = df[df["yta"] == "silver blank"].sort_values("temperatur_c")
+vit = df[df["yta"] == "vita matta"].sort_values("temperatur_c")
+
+# 3. Plotta spänning mot temperatur för varje yta
+plt.plot(silver_matt["temperatur_c"], silver_matt["spanning_mv"], marker="o", label="Matt silver")
+plt.plot(svart["temperatur_c"], svart["spanning_mv"], marker="o", label="Matt svart")
+plt.plot(silver_blank["temperatur_c"], silver_blank["spanning_mv"], marker="o", label="Silver blank")
+plt.plot(vit["temperatur_c"], vit["spanning_mv"], marker="o", label="Vita matta")
+
+# 4. Etiketter, titel och rutnät
+plt.xlabel("Temperatur (°C)")
+plt.ylabel("Spänning (mV)")
+plt.title("Värmestrålning från olika ytor")
+plt.legend()
+plt.grid(True, linestyle="--", alpha=0.6)
+plt.tight_layout()
+plt.show()
